@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>横州市峦城中学体育管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="/assets/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1675466124/drawing_utils.js" crossorigin="anonymous"></script>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f0f2f5;
+            color: #1f2937;
+            margin: 0
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-light: #e0e7ff;
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #dc2626
+        }
+
+        .fade-in {
+            animation: fadeIn .3s ease
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .toast-wrap {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px
+        }
+
+        .toast {
+            padding: 14px 22px;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn .3s ease forwards
+        }
+
+        .toast-success {
+            background: var(--success)
+        }
+
+        .toast-error {
+            background: var(--danger)
+        }
+
+        .toast-info {
+            background: var(--primary)
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(120%);
+                opacity: 0
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1
+            }
+        }
+
+        .login-bg {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px
+        }
+
+        .login-card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .15);
+            padding: 44px 40px;
+            width: 100%;
+            max-width: 440px
+        }
+
+        .tab-bar {
+            display: flex;
+            background: #f3f4f6;
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 24px
+        }
+
+        .tab-item {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #6b7280;
+            transition: all .2s
+        }
+
+        .tab-item.active {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .08)
+        }
+
+        .tab-item:hover:not(.active) {
+            color: #374151
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all .2s;
+            background: #f9fafb;
+            outline: none
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, .1);
+            background: #fff
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #f9fafb;
+            outline: none;
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center
+        }
+
+        .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, .1)
+        }
+
+        .btn {
+            padding: 11px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .1)
+        }
+
+        .btn:active {
+            transform: translateY(0)
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark)
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #fff
+        }
+
+        .btn-success:hover {
+            background: #047857
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 1.5px solid var(--primary)
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-light)
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: #6b7280
+        }
+
+        .btn-ghost:hover {
+            background: #f3f4f6;
+            color: #374151
+        }
+
+        .btn-block {
+            width: 100%
+        }
+
+        .btn-sm {
+            padding: 7px 14px;
+            font-size: 13px;
+            border-radius: 8px
+        }
+
+        .sidebar {
+            width: 260px;
+            background: #1e1b4b;
+            min-height: 100vh;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 50;
+            transition: transform .3s
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, .1)
+        }
+
+        .sidebar-header h2 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 4px
+        }
+
+        .sidebar-header p {
+            font-size: 12px;
+            color: rgba(255, 255, 255, .6);
+            margin: 0
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            color: rgba(255, 255, 255, .7);
+            transition: all .2s
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, .08);
+            color: #fff
+        }
+
+        .nav-item.active {
+            background: rgba(79, 70, 229, .5);
+            color: #fff;
+            font-weight: 600
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 15px
+        }
+
+        .nav-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, .08);
+            margin: 8px 0
+        }
+
+        .sidebar-footer {
+            padding: 16px 12px;
+            border-top: 1px solid rgba(255, 255, 255, .1)
+        }
+
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            padding: 0
+        }
+
+        .topbar {
+            background: #fff;
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .05);
+            position: sticky;
+            top: 0;
+            z-index: 40
+        }
+
+        .topbar h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1f2937;
+            margin: 0
+        }
+
+        .page-body {
+            padding: 28px 32px
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+            overflow: hidden;
+            transition: box-shadow .2s
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .08)
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        .card-body {
+            padding: 24px
+        }
+
+        .table-wrap {
+            overflow-x: auto
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            background: #f9fafb;
+            border-bottom: 1px solid #e5e7eb
+        }
+
+        td {
+            padding: 14px 16px;
+            font-size: 14px;
+            border-bottom: 1px solid #f3f4f6;
+            color: #374151
+        }
+
+        tr:hover td {
+            background: #f9fafb
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600
+        }
+
+        .badge-blue {
+            background: #dbeafe;
+            color: #1d4ed8
+        }
+
+        .badge-green {
+            background: #d1fae5;
+            color: #047857
+        }
+
+        .badge-yellow {
+            background: #fef3c7;
+            color: #92400e
+        }
+
+        .badge-red {
+            background: #fee2e2;
+            color: #991b1b
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+            display: flex;
+            align-items: center;
+            gap: 16px
+        }
+
+        .stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px
+        }
+
+        .stat-info h3 {
+            font-size: 13px;
+            color: #6b7280;
+            font-weight: 500;
+            margin: 0 0 4px
+        }
+
+        .stat-info p {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1f2937;
+            margin: 0
+        }
+
+        .upload-zone {
+            border: 2px dashed #d1d5db;
+            border-radius: 14px;
+            padding: 48px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .2s;
+            background: #fafafa
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary);
+            background: var(--primary-light)
+        }
+
+        .upload-zone.dragover {
+            border-color: var(--primary);
+            background: var(--primary-light)
+        }
+
+        .upload-zone i {
+            font-size: 40px;
+            color: #9ca3af;
+            margin-bottom: 12px
+        }
+
+        .upload-zone p {
+            color: #6b7280;
+            font-size: 14px;
+            margin: 4px 0
+        }
+
+        .analysis-card {
+            border-left: 4px solid var(--primary);
+            background: #f8fafc;
+            border-radius: 0 12px 12px 0;
+            padding: 20px 24px;
+            margin-bottom: 16px
+        }
+
+        .analysis-card h4 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1f2937;
+            margin: 0 0 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .analysis-card p,
+        .analysis-card pre {
+            font-size: 14px;
+            color: #4b5563;
+            line-height: 1.7;
+            margin: 0;
+            white-space: pre-wrap;
+            font-family: inherit
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .5);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn .2s
+        }
+
+        .modal {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .2);
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        .modal-header h3 {
+            font-size: 17px;
+            font-weight: 700;
+            margin: 0
+        }
+
+        .modal-body {
+            padding: 24px
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid #f3f4f6;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2.5px solid rgba(255, 255, 255, .3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .6s linear infinite;
+            display: inline-block
+        }
+
+        .spinner-dark {
+            border-color: rgba(79, 70, 229, .2);
+            border-top-color: var(--primary)
+        }
+
+        .loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, .8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            z-index: 10
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 12px
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 3px;
+            transition: width .3s;
+            width: 0
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9ca3af
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px
+        }
+
+        .empty-state p {
+            font-size: 15px
+        }
+
+        @media(max-width:768px) {
+            .sidebar {
+                transform: translateX(-100%)
+            }
+
+            .sidebar.open {
+                transform: translateX(0)
+            }
+
+            .main-content {
+                margin-left: 0
+            }
+
+            .page-body {
+                padding: 20px 16px
+            }
+
+            .topbar {
+                padding: 14px 16px
+            }
+
+            .mobile-toggle {
+                display: block !important
+            }
+        }
+
+        .mobile-toggle {
+            display: none
+        }
+    </style>
+</head>
+
+<body>
+    <div id="toast-container" class="toast-wrap"></div>
+    <div id="app"></div>
+    <script>
+        const API = '/api';
+        const state = { user: null, token: null, currentPage: 'dashboard' };
+
+        function saveAuth(token, user) {
+            state.token = token;
+            state.user = user;
+            localStorage.setItem('token', token);
+            localStorage.setItem('user', JSON.stringify(user));
+        }
+        function loadAuth() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            if (token && user) { state.token = token; state.user = JSON.parse(user); return true; }
+            return false;
+        }
+        function logout() {
+            state.token = null; state.user = null;
+            localStorage.removeItem('token'); localStorage.removeItem('user');
+            render();
+        }
+
+        async function request(url, options = {}) {
+            const headers = { 'Content-Type': 'application/json', ...options.headers };
+            if (state.token) headers['Authorization'] = `Bearer ${state.token}`;
+            if (options.body instanceof FormData) { delete headers['Content-Type']; }
+            try {
+                const res = await fetch(API + url, { ...options, headers });
+                const data = await res.json();
+                if (!data.success) {
+                    if (res.status === 401 && state.token) { logout(); toast('登录已过期，请重新登录', 'error'); return null; }
+                    toast(data.error || '操作失败', 'error'); return null;
+                }
+                return data;
+            } catch (e) {
+                toast('网络连接失败，请检查网络', 'error'); return null;
+            }
+        }
+
+        function toast(msg, type = 'info') {
+            const c = document.getElementById('toast-container');
+            const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle' };
+            const el = document.createElement('div');
+            el.className = `toast toast-${type}`;
+            el.innerHTML = `<i class="fas ${icons[type]}"></i><span>${msg}</span>`;
+            c.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        function $(id) { return document.getElementById(id); }
+
+        // ========== MediaPipe Pose Analysis Engine ==========
+        function calcAngle(a, b, c) {
+            const radians = Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(a.y - b.y, a.x - b.x);
+            let angle = Math.abs(radians * 180 / Math.PI);
+            if (angle > 180) angle = 360 - angle;
+            return Math.round(angle);
+        }
+
+        function calcDistance(a, b) {
+            return Math.sqrt(Math.pow(a.x - b.x, 2) + Math.pow(a.y - b.y, 2));
+        }
+
+        function extractMetrics(landmarks) {
+            const lm = landmarks;
+            const leftKneeAngle = calcAngle(lm[23], lm[25], lm[27]);
+            const rightKneeAngle = calcAngle(lm[24], lm[26], lm[28]);
+            const leftHipAngle = calcAngle(lm[11], lm[23], lm[25]);
+            const rightHipAngle = calcAngle(lm[12], lm[24], lm[26]);
+            const leftElbowAngle = calcAngle(lm[11], lm[13], lm[15]);
+            const rightElbowAngle = calcAngle(lm[12], lm[14], lm[16]);
+            const leftShoulderAngle = calcAngle(lm[13], lm[11], lm[23]);
+            const rightShoulderAngle = calcAngle(lm[14], lm[12], lm[24]);
+            const torsoLean = Math.round(Math.atan2(
+                ((lm[11].y + lm[12].y) / 2) - ((lm[23].y + lm[24].y) / 2),
+                ((lm[11].x + lm[12].x) / 2) - ((lm[23].x + lm[24].x) / 2)
+            ) * 180 / Math.PI);
+            const hipCenter = { x: (lm[23].x + lm[24].x) / 2, y: (lm[23].y + lm[24].y) / 2 };
+            const shoulderCenter = { x: (lm[11].x + lm[12].x) / 2, y: (lm[11].y + lm[12].y) / 2 };
+            const bodySymmetry = Math.round(Math.abs(leftKneeAngle - rightKneeAngle));
+            const ankleDistance = calcDistance(lm[27], lm[28]);
+            const shoulderWidth = calcDistance(lm[11], lm[12]);
+            const hipWidth = calcDistance(lm[23], lm[24]);
+            const leftWrist = lm[15], rightWrist = lm[16];
+            const armSwingRange = Math.round(Math.abs(leftWrist.y - rightWrist.y) * 100);
+            return {
+                leftKneeAngle, rightKneeAngle, leftHipAngle, rightHipAngle,
+                leftElbowAngle, rightElbowAngle, leftShoulderAngle, rightShoulderAngle,
+                torsoLean: Math.abs(torsoLean), bodySymmetry, ankleDistance: Math.round(ankleDistance * 100),
+                shoulderWidth: Math.round(shoulderWidth * 100), hipWidth: Math.round(hipWidth * 100),
+                armSwingRange, hipCenterY: Math.round(hipCenter.y * 100),
+                shoulderCenterY: Math.round(shoulderCenter.y * 100)
+            };
+        }
+
+        async function analyzeVideoWithPose(videoFile, onProgress) {
+            return new Promise((resolve, reject) => {
+                const video = document.createElement('video');
+                video.muted = true;
+                video.playsInline = true;
+                const url = URL.createObjectURL(videoFile);
+                video.src = url;
+
+                video.onloadedmetadata = async () => {
+                    const duration = video.duration;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 640;
+                    canvas.height = 480;
+                    const ctx = canvas.getContext('2d');
+                    const allMetrics = [];
+                    const frameCount = Math.min(Math.ceil(duration * 2), 20);
+                    const interval = duration / frameCount;
+
+                    let pose;
+                    try {
+                        pose = new Pose({
+                            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/${file}`
+                        });
+                        pose.setOptions({
+                            modelComplexity: 1,
+                            smoothLandmarks: true,
+                            minDetectionConfidence: 0.5,
+                            minTrackingConfidence: 0.5
+                        });
+                    } catch (e) {
+                        URL.revokeObjectURL(url);
+                        resolve({ success: false, error: 'MediaPipe 初始化失败' });
+                        return;
+                    }
+
+                    let frameIdx = 0;
+                    const processFrame = () => {
+                        return new Promise((res) => {
+                            pose.onResults((results) => {
+                                if (results.poseLandmarks) {
+                                    allMetrics.push(extractMetrics(results.poseLandmarks));
+                                }
+                                res();
+                            });
+                            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                            pose.send({ image: canvas });
+                        });
+                    };
+
+                    const seekAndProcess = (time) => {
+                        return new Promise((res) => {
+                            video.currentTime = time;
+                            video.onseeked = async () => {
+                                await processFrame();
+                                frameIdx++;
+                                if (onProgress) onProgress(Math.round((frameIdx / frameCount) * 70));
+                                res();
+                            };
+                        });
+                    };
+
+                    try {
+                        for (let i = 0; i < frameCount; i++) {
+                            await seekAndProcess(i * interval);
+                        }
+                        pose.close();
+                        URL.revokeObjectURL(url);
+
+                        if (allMetrics.length === 0) {
+                            resolve({ success: false, error: '未检测到人体姿态，请确保视频中有清晰的人体动作' });
+                            return;
+                        }
+
+                        const avgMetrics = {};
+                        const keys = Object.keys(allMetrics[0]);
+                        for (const key of keys) {
+                            avgMetrics[key] = Math.round(allMetrics.reduce((s, m) => s + m[key], 0) / allMetrics.length);
+                        }
+                        avgMetrics.frameCount = allMetrics.length;
+                        avgMetrics.allFrames = allMetrics;
+                        resolve({ success: true, metrics: avgMetrics });
+                    } catch (e) {
+                        URL.revokeObjectURL(url);
+                        resolve({ success: false, error: 'AI 分析过程出错: ' + e.message });
+                    }
+                };
+                video.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    resolve({ success: false, error: '视频文件无法读取' });
+                };
+            });
+        }
+        // ========== End MediaPipe Engine ==========
+
+        function render() {
+            const app = $('app');
+            if (!loadAuth() && !state.token) { renderLogin(app); return; }
+            if (state.user.role === 'admin') { renderAdminLayout(app); }
+            else { renderStudentLayout(app); }
+        }
+
+        function renderLogin(app) {
+            let mode = 'login';
+            function draw() {
+                app.innerHTML = `
+        <div class="login-bg">
+            <div class="login-card fade-in">
+                <div style="text-align:center;margin-bottom:8px">
+                    <i class="fas fa-running" style="font-size:40px;color:var(--primary)"></i>
+                </div>
+                <h2 style="text-align:center;font-size:20px;font-weight:700;margin-bottom:4px">横州市峦城中学</h2>
+                <p style="text-align:center;color:#6b7280;font-size:14px;margin-bottom:28px">体育管理系统</p>
+                <div class="tab-bar">
+                    <div class="tab-item ${mode === 'login' ? 'active' : ''}" onclick="window._switchLogin('login')">登录</div>
+                    <div class="tab-item ${mode === 'register' ? 'active' : ''}" onclick="window._switchLogin('register')">学生注册</div>
+                </div>
+                ${mode === 'login' ? `
+                <div class="fade-in">
+                    <div style="margin-bottom:18px">
+                        <label class="form-label">用户名</label>
+                        <input class="form-input" id="login-name" placeholder="请输入用户名" />
+                    </div>
+                    <div style="margin-bottom:24px">
+                        <label class="form-label">密码</label>
+                        <input class="form-input" id="login-pwd" type="password" placeholder="请输入密码" />
+                    </div>
+                    <button class="btn btn-primary btn-block" id="login-btn" onclick="window._doLogin()">
+                        <i class="fas fa-sign-in-alt"></i> 登录
+                    </button>
+                </div>` : `
+                <div class="fade-in">
+                    <div style="margin-bottom:18px">
+                        <label class="form-label">姓名</label>
+                        <input class="form-input" id="reg-name" placeholder="请输入真实姓名" />
+                    </div>
+                    <div style="margin-bottom:18px">
+                        <label class="form-label">班级</label>
+                        <select class="form-select" id="reg-class">
+                            <option value="">请选择班级</option>
+                            <option value="231">231班</option>
+                            <option value="232">232班</option>
+                            <option value="233">233班</option>
+                            <option value="234">234班</option>
+                            <option value="235">235班</option>
+                            <option value="241">241班</option>
+                            <option value="242">242班</option>
+                            <option value="243">243班</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom:24px">
+                        <label class="form-label">密码</label>
+                        <input class="form-input" id="reg-pwd" type="password" placeholder="请设置密码（至少6位）" />
+                    </div>
+                    <button class="btn btn-primary btn-block" onclick="window._doRegister()">
+                        <i class="fas fa-user-plus"></i> 注册
+                    </button>
+                </div>`}
+            </div>
+        </div>`;
+            }
+            window._switchLogin = (m) => { mode = m; draw(); };
+            window._doLogin = async () => {
+                const name = $('login-name').value.trim();
+                const password = $('login-pwd').value;
+                if (!name || !password) { toast('请填写完整信息', 'error'); return; }
+                const btn = $('login-btn');
+                btn.innerHTML = '<span class="spinner"></span> 登录中...'; btn.disabled = true;
+                const res = await request('/auth/login', { method: 'POST', body: JSON.stringify({ name, password }) });
+                if (res) { saveAuth(res.data.token, res.data.user); toast('登录成功', 'success'); render(); }
+                else { btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> 登录'; btn.disabled = false; }
+            };
+            window._doRegister = async () => {
+                const name = $('reg-name').value.trim();
+                const class_name = $('reg-class').value;
+                const password = $('reg-pwd').value;
+                if (!name) { toast('请输入姓名', 'error'); return; }
+                if (!class_name) { toast('请选择班级', 'error'); return; }
+                if (!password || password.length < 6) { toast('密码至少6位', 'error'); return; }
+                const res = await request('/auth/register', { method: 'POST', body: JSON.stringify({ name, class_name, password }) });
+                if (res) { toast('注册成功，请登录', 'success'); mode = 'login'; draw(); }
+            };
+            draw();
+        }
+
+        function renderAdminLayout(app) {
+            const pages = [
+                { id: 'dashboard', icon: 'fa-tachometer-alt', label: '数据概览' },
+                { id: 'students', icon: 'fa-users', label: '学生管理' },
+                { id: 'records_800m', icon: 'fa-running', label: '800/1000米' },
+                { id: 'records_long_jump', icon: 'fa-arrows-alt-h', label: '立定跳远' },
+                { id: 'records_situp', icon: 'fa-child', label: '仰卧起坐' },
+                { id: 'records_pullup', icon: 'fa-hand-rock', label: '引体向上' },
+            ];
+            const pageTitle = () => (pages.find(p => p.id === state.currentPage) || pages[0]).label;
+
+            function draw() {
+                app.innerHTML = `
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-running"></i> 峦城中学体育系统</h2>
+                <p>管理员：${state.user.name}</p>
+            </div>
+            <nav class="sidebar-nav">
+                ${pages.map(p => `
+                    <div class="nav-item ${state.currentPage === p.id ? 'active' : ''}" onclick="window._navTo('${p.id}')">
+                        <i class="fas ${p.icon}"></i><span>${p.label}</span>
+                    </div>
+                `).join('')}
+                <div class="nav-divider"></div>
+                <div class="nav-item" onclick="window._showChangePwd()">
+                    <i class="fas fa-key"></i><span>修改密码</span>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="nav-item" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i><span>退出登录</span>
+                </div>
+            </div>
+        </div>
+        <div class="main-content">
+            <div class="topbar">
+                <div style="display:flex;align-items:center;gap:12px">
+                    <button class="btn btn-ghost btn-sm mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1>${pageTitle()}</h1>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px">
+                    <span class="badge badge-blue"><i class="fas fa-user-shield"></i> 管理员</span>
+                </div>
+            </div>
+            <div class="page-body fade-in" id="page-content"></div>
+        </div>`;
+                renderAdminPage();
+            }
+
+            window._navTo = (page) => { state.currentPage = page; draw(); };
+            draw();
+        }
+
+        async function renderAdminPage() {
+            const el = $('page-content');
+            switch (state.currentPage) {
+                case 'dashboard': await renderAdminDashboard(el); break;
+                case 'students': await renderStudentManagement(el); break;
+                case 'records_800m': await renderAdminRecords(el, '800m', '800/1000米跑'); break;
+                case 'records_long_jump': await renderAdminRecords(el, 'long_jump', '立定跳远'); break;
+                case 'records_situp': await renderAdminRecords(el, 'situp', '仰卧起坐'); break;
+                case 'records_pullup': await renderAdminRecords(el, 'pullup', '引体向上'); break;
+                default: await renderAdminDashboard(el);
+            }
+        }
+
+        async function renderAdminDashboard(el) {
+            el.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;padding:60px"><span class="spinner spinner-dark" style="width:32px;height:32px"></span></div>`;
+            const studentsRes = await request('/students?limit=1000');
+            const students = studentsRes ? studentsRes.data : [];
+            const total = studentsRes ? studentsRes.meta.total : 0;
+            const classSet = new Set(students.map(s => s.class_name));
+
+            const rec800 = await request('/training/records/all?project_type=800m');
+            const recJump = await request('/training/records/all?project_type=long_jump');
+            const recSitup = await request('/training/records/all?project_type=situp');
+            const recPullup = await request('/training/records/all?project_type=pullup');
+
+            const r800 = rec800 ? rec800.data.length : 0;
+            const rJump = recJump ? recJump.data.length : 0;
+            const rSitup = recSitup ? recSitup.data.length : 0;
+            const rPullup = recPullup ? recPullup.data.length : 0;
+            const totalRecords = r800 + rJump + rSitup + rPullup;
+
+            el.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-bottom:28px">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#dbeafe;color:#2563eb"><i class="fas fa-users"></i></div>
+            <div class="stat-info"><h3>学生总数</h3><p>${total}</p></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#d1fae5;color:#059669"><i class="fas fa-school"></i></div>
+            <div class="stat-info"><h3>班级数量</h3><p>${classSet.size}</p></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#fef3c7;color:#d97706"><i class="fas fa-video"></i></div>
+            <div class="stat-info"><h3>训练记录</h3><p>${totalRecords}</p></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#ede9fe;color:#7c3aed"><i class="fas fa-chart-bar"></i></div>
+            <div class="stat-info"><h3>AI分析次数</h3><p>${totalRecords}</p></div>
+        </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px">
+        <div class="card">
+            <div class="card-header"><h3 style="font-size:15px;font-weight:700;margin:0">各项目训练统计</h3></div>
+            <div class="card-body">
+                <div style="display:flex;flex-direction:column;gap:16px">
+                    ${[{ l: '800/1000米跑', v: r800, c: '#4f46e5' }, { l: '立定跳远', v: rJump, c: '#059669' }, { l: '仰卧起坐', v: rSitup, c: '#d97706' }, { l: '引体向上', v: rPullup, c: '#dc2626' }].map(i => `
+                    <div>
+                        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+                            <span style="color:#374151;font-weight:500">${i.l}</span><span style="color:#6b7280">${i.v} 次</span>
+                        </div>
+                        <div style="height:8px;background:#f3f4f6;border-radius:4px;overflow:hidden">
+                            <div style="height:100%;width:${totalRecords ? Math.round(i.v / totalRecords * 100) : 0}%;background:${i.c};border-radius:4px;transition:width .5s"></div>
+                        </div>
+                    </div>`).join('')}
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><h3 style="font-size:15px;font-weight:700;margin:0">最近注册学生</h3></div>
+            <div class="card-body" style="padding:0">
+                <table>
+                    <thead><tr><th>姓名</th><th>班级</th><th>注册时间</th></tr></thead>
+                    <tbody>
+                        ${students.slice(0, 5).map(s => `<tr><td>${s.name}</td><td>${s.class_name}班</td><td>${formatDate(s.created_at)}</td></tr>`).join('')}
+                        ${students.length === 0 ? '<tr><td colspan="3" style="text-align:center;color:#9ca3af;padding:24px">暂无学生数据</td></tr>' : ''}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>`;
+        }
+
+        function formatDate(d) {
+            if (!d) return '-';
+            const dt = new Date(d);
+            return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+        }
+
+        async function renderStudentManagement(el) {
+            el.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;padding:60px"><span class="spinner spinner-dark" style="width:32px;height:32px"></span></div>`;
+            let filterClass = '';
+            let keyword = '';
+
+            async function load() {
+                let url = '/students?limit=100';
+                if (filterClass) url += `&class_name=${filterClass}`;
+                if (keyword) url += `&keyword=${encodeURIComponent(keyword)}`;
+                const res = await request(url);
+                return res ? res.data : [];
+            }
+
+            async function draw() {
+                const students = await load();
+                const classRes = await request('/students/classes');
+                const classes = classRes ? classRes.data : [];
+
+                el.innerHTML = `
+        <div class="card">
+            <div class="card-header" style="flex-wrap:wrap;gap:12px">
+                <h3 style="font-size:15px;font-weight:700;margin:0">学生列表</h3>
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                    <select class="form-select" id="filter-class" style="width:140px;padding:8px 12px">
+                        <option value="">全部班级</option>
+                        ${classes.map(c => `<option value="${c}" ${filterClass === c ? 'selected' : ''}>${c}班</option>`).join('')}
+                    </select>
+                    <input class="form-input" id="filter-keyword" placeholder="搜索姓名..." value="${keyword}" style="width:180px;padding:8px 12px" />
+                    <button class="btn btn-primary btn-sm" onclick="window._searchStudents()"><i class="fas fa-search"></i> 搜索</button>
+                </div>
+            </div>
+            <div class="card-body" style="padding:0">
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>ID</th><th>姓名</th><th>班级</th><th>注册时间</th><th>操作</th></tr></thead>
+                        <tbody>
+                            ${students.map(s => `
+                            <tr>
+                                <td>${s.id}</td>
+                                <td><span style="font-weight:600">${s.name}</span></td>
+                                <td><span class="badge badge-blue">${s.class_name}班</span></td>
+                                <td>${formatDate(s.created_at)}</td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm" onclick="window._showEditStudent(${s.id}, '${s.name}', '${s.class_name}')" style="margin-right: 8px"><i class="fas fa-edit"></i> 编辑</button>
+                                    <button class="btn btn-danger btn-sm" onclick="window._deleteStudent(${s.id},'${s.name}')"><i class="fas fa-trash"></i> 删除</button>
+                                </td>
+                            </tr>`).join('')}
+                            ${students.length === 0 ? '<tr><td colspan="5" style="text-align:center;color:#9ca3af;padding:32px">暂无学生数据</td></tr>' : ''}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>`;
+            }
+
+            window._searchStudents = () => {
+                filterClass = $('filter-class').value;
+                keyword = $('filter-keyword').value.trim();
+                draw();
+            };
+            window._deleteStudent = async (id, name) => {
+                if (!confirm(`确定要删除学生"${name}"吗？此操作不可恢复。`)) return;
+                const res = await request(`/students/${id}`, { method: 'DELETE' });
+                if (res) { toast('删除成功', 'success'); draw(); }
+            };
+            window._showEditStudent = (id, curName, curClass) => {
+                const classOptions = [231, 232, 233, 234, 235, 241, 242, 243].map(c =>
+                    `<option value="${c}" ${curClass == c ? 'selected' : ''}>${c}班</option>`
+                ).join('');
+
+                const overlay = document.createElement('div');
+                overlay.className = 'modal-overlay';
+                overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+                overlay.innerHTML = `
+        <div class="modal" style="max-width:420px">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-edit" style="color:var(--primary)"></i> 编辑学生</h3>
+                <button class="btn btn-ghost btn-sm" onclick="this.closest('.modal-overlay').remove()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div style="margin-bottom:18px">
+                    <label class="form-label">姓名</label>
+                    <input class="form-input" id="edit-name" value="${curName}" placeholder="请输入学生姓名" />
+                </div>
+                <div style="margin-bottom:18px">
+                    <label class="form-label">班级</label>
+                    <select class="form-select" id="edit-class">
+                        ${classOptions}
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="this.closest('.modal-overlay').remove()">取消</button>
+                <button class="btn btn-primary" onclick="window._doEditStudent(${id}, this)">保存</button>
+            </div>
+        </div>`;
+                document.body.appendChild(overlay);
+            };
+            window._doEditStudent = async (id, btn) => {
+                const name = $('edit-name').value.trim();
+                const class_name = $('edit-class').value;
+                if (!name) { toast('请输入姓名', 'error'); return; }
+                if (!class_name) { toast('请选择班级', 'error'); return; }
+
+                btn.innerHTML = '<span class="spinner"></span>';
+                btn.disabled = true;
+
+                const res = await request(`/students/${id}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ name, class_name })
+                });
+
+                if (res) {
+                    toast('更新成功', 'success');
+                    btn.closest('.modal-overlay').remove();
+                    draw();
+                } else {
+                    btn.innerHTML = '保存';
+                    btn.disabled = false;
+                }
+            };
+            await draw();
+        }
+
+        async function renderAdminRecords(el, projectType, projectName) {
+            el.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;padding:60px"><span class="spinner spinner-dark" style="width:32px;height:32px"></span></div>`;
+            const res = await request(`/training/records/all?project_type=${projectType}`);
+            const records = res ? res.data : [];
+
+            el.innerHTML = `
+    <div class="card">
+        <div class="card-header">
+            <h3 style="font-size:15px;font-weight:700;margin:0">${projectName} - 训练记录</h3>
+            <span class="badge badge-green">${records.length} 条记录</span>
+        </div>
+        <div class="card-body" style="padding:0">
+            ${records.length === 0 ? `
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <p>暂无${projectName}训练记录</p>
+            </div>` : `
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>学生</th><th>班级</th><th>上传时间</th><th>操作</th></tr></thead>
+                    <tbody>
+                        ${records.map(r => `
+                        <tr>
+                            <td><span style="font-weight:600">${r.student_name}</span></td>
+                            <td><span class="badge badge-blue">${r.class_name}班</span></td>
+                            <td>${formatDate(r.created_at)}</td>
+                            <td><button class="btn btn-outline btn-sm" onclick='window._viewAnalysis(${JSON.stringify(r).replace(/'/g, "&#39;")})'>
+                                <i class="fas fa-eye"></i> 查看分析
+                            </button></td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>
+            </div>`}
+        </div>
+    </div>`;
+        }
+
+        window._viewAnalysis = (record) => {
+            const typeNames = { '800m': '800/1000米跑', 'long_jump': '立定跳远', 'situp': '仰卧起坐', 'pullup': '引体向上' };
+            const overlay = document.createElement('div');
+            overlay.className = 'modal-overlay';
+            overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+            overlay.innerHTML = `
+    <div class="modal" style="max-width:680px">
+        <div class="modal-header">
+            <h3><i class="fas fa-robot" style="color:var(--primary)"></i> AI 分析报告 - ${typeNames[record.project_type] || record.project_type}</h3>
+            <button class="btn btn-ghost btn-sm" onclick="this.closest('.modal-overlay').remove()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" style="max-height:70vh;overflow-y:auto">
+            ${record.student_name ? `<p style="font-size:13px;color:#6b7280;margin-bottom:16px">学生：${record.student_name} | 班级：${record.class_name}班 | 时间：${formatDate(record.created_at)}</p>` : ''}
+            <div class="analysis-card" style="border-left-color:#dc2626">
+                <h4><i class="fas fa-search" style="color:#dc2626"></i> 动作不足之处</h4>
+                <p>${record.ai_issues}</p>
+            </div>
+            <div class="analysis-card" style="border-left-color:#059669">
+                <h4><i class="fas fa-lightbulb" style="color:#059669"></i> 辅助练习动作</h4>
+                <pre>${record.ai_suggestions}</pre>
+            </div>
+            <div class="analysis-card" style="border-left-color:#d97706">
+                <h4><i class="fas fa-dumbbell" style="color:#d97706"></i> 推荐训练项目</h4>
+                <p>${record.ai_exercises}</p>
+            </div>
+            <div class="analysis-card" style="border-left-color:#7c3aed">
+                <h4><i class="fas fa-bullseye" style="color:#7c3aed"></i> 针对性指导建议</h4>
+                <p>${record.ai_guidance}</p>
+            </div>
+        </div>
+    </div>`;
+            document.body.appendChild(overlay);
+        };
+
+        function renderStudentLayout(app) {
+            const pages = [
+                { id: 'dashboard', icon: 'fa-home', label: '首页' },
+                { id: 'train_800m', icon: 'fa-running', label: '800/1000米' },
+                { id: 'train_long_jump', icon: 'fa-arrows-alt-h', label: '立定跳远' },
+                { id: 'train_situp', icon: 'fa-child', label: '仰卧起坐' },
+                { id: 'train_pullup', icon: 'fa-hand-rock', label: '引体向上' },
+            ];
+            const pageTitle = () => (pages.find(p => p.id === state.currentPage) || pages[0]).label;
+
+            function draw() {
+                app.innerHTML = `
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-running"></i> 峦城中学体育系统</h2>
+                <p>${state.user.name} | ${state.user.class_name}班</p>
+            </div>
+            <nav class="sidebar-nav">
+                ${pages.map(p => `
+                    <div class="nav-item ${state.currentPage === p.id ? 'active' : ''}" onclick="window._navTo('${p.id}')">
+                        <i class="fas ${p.icon}"></i><span>${p.label}</span>
+                    </div>
+                `).join('')}
+                <div class="nav-divider"></div>
+                <div class="nav-item" onclick="window._showChangePwd()">
+                    <i class="fas fa-key"></i><span>修改密码</span>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="nav-item" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i><span>退出登录</span>
+                </div>
+            </div>
+        </div>
+        <div class="main-content">
+            <div class="topbar">
+                <div style="display:flex;align-items:center;gap:12px">
+                    <button class="btn btn-ghost btn-sm mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1>${pageTitle()}</h1>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px">
+                    <span class="badge badge-green"><i class="fas fa-user"></i> ${state.user.name}</span>
+                </div>
+            </div>
+            <div class="page-body fade-in" id="page-content"></div>
+        </div>`;
+                renderStudentPage();
+            }
+
+            window._navTo = (page) => { state.currentPage = page; draw(); };
+            draw();
+        }
+
+        async function renderStudentPage() {
+            const el = $('page-content');
+            switch (state.currentPage) {
+                case 'dashboard': await renderStudentDashboard(el); break;
+                case 'train_800m': await renderTrainingPage(el, '800m', '800/1000米跑'); break;
+                case 'train_long_jump': await renderTrainingPage(el, 'long_jump', '立定跳远'); break;
+                case 'train_situp': await renderTrainingPage(el, 'situp', '仰卧起坐'); break;
+                case 'train_pullup': await renderTrainingPage(el, 'pullup', '引体向上'); break;
+                default: await renderStudentDashboard(el);
+            }
+        }
+
+        async function renderStudentDashboard(el) {
+            el.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;padding:60px"><span class="spinner spinner-dark" style="width:32px;height:32px"></span></div>`;
+            const r800 = await request('/training/records?project_type=800m');
+            const rJump = await request('/training/records?project_type=long_jump');
+            const rSitup = await request('/training/records?project_type=situp');
+            const rPullup = await request('/training/records?project_type=pullup');
+
+            const counts = [
+                { label: '800/1000米跑', count: r800 ? r800.data.length : 0, icon: 'fa-running', color: '#4f46e5', bg: '#e0e7ff', page: 'train_800m' },
+                { label: '立定跳远', count: rJump ? rJump.data.length : 0, icon: 'fa-arrows-alt-h', color: '#059669', bg: '#d1fae5', page: 'train_long_jump' },
+                { label: '仰卧起坐', count: rSitup ? rSitup.data.length : 0, icon: 'fa-child', color: '#d97706', bg: '#fef3c7', page: 'train_situp' },
+                { label: '引体向上', count: rPullup ? rPullup.data.length : 0, icon: 'fa-hand-rock', color: '#dc2626', bg: '#fee2e2', page: 'train_pullup' },
+            ];
+            const total = counts.reduce((s, c) => s + c.count, 0);
+
+            el.innerHTML = `
+    <div style="background:linear-gradient(135deg,#667eea,#764ba2);border-radius:16px;padding:32px;color:#fff;margin-bottom:28px">
+        <h2 style="font-size:22px;font-weight:700;margin:0 0 8px">欢迎回来，${state.user.name}同学</h2>
+        <p style="font-size:14px;opacity:.85;margin:0">${state.user.class_name}班 | 已完成 ${total} 次训练</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-bottom:28px">
+        ${counts.map(c => `
+        <div class="stat-card" style="cursor:pointer" onclick="window._navTo('${c.page}')">
+            <div class="stat-icon" style="background:${c.bg};color:${c.color}"><i class="fas ${c.icon}"></i></div>
+            <div class="stat-info"><h3>${c.label}</h3><p>${c.count} <span style="font-size:13px;font-weight:400;color:#6b7280">次训练</span></p></div>
+        </div>`).join('')}
+    </div>
+    <div class="card">
+        <div class="card-header"><h3 style="font-size:15px;font-weight:700;margin:0">快速开始训练</h3></div>
+        <div class="card-body">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
+                ${counts.map(c => `
+                <div style="border:1.5px solid #e5e7eb;border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:all .2s"
+                     onmouseover="this.style.borderColor='${c.color}';this.style.background='${c.bg}'"
+                     onmouseout="this.style.borderColor='#e5e7eb';this.style.background='transparent'"
+                     onclick="window._navTo('${c.page}')">
+                    <i class="fas ${c.icon}" style="font-size:28px;color:${c.color};margin-bottom:10px"></i>
+                    <p style="font-weight:600;font-size:14px;margin:0 0 4px">${c.label}</p>
+                    <p style="font-size:12px;color:#6b7280;margin:0">上传视频获取AI分析</p>
+                </div>`).join('')}
+            </div>
+        </div>
+    </div>`;
+        }
+
+        async function renderTrainingPage(el, projectType, projectName) {
+            el.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;padding:60px"><span class="spinner spinner-dark" style="width:32px;height:32px"></span></div>`;
+            const res = await request(`/training/records?project_type=${projectType}`);
+            const records = res ? res.data : [];
+
+            el.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start" id="training-grid">
+        <div class="card">
+            <div class="card-header">
+                <h3 style="font-size:15px;font-weight:700;margin:0"><i class="fas fa-upload" style="color:var(--primary)"></i> 上传${projectName}训练视频</h3>
+            </div>
+            <div class="card-body">
+                <div class="upload-zone" id="upload-zone"
+                     onclick="document.getElementById('video-input').click()"
+                     ondragover="event.preventDefault();this.classList.add('dragover')"
+                     ondragleave="this.classList.remove('dragover')"
+                     ondrop="event.preventDefault();this.classList.remove('dragover');window._handleDrop(event)">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p style="font-weight:600;font-size:15px">点击或拖拽上传视频</p>
+                    <p style="font-size:12px">支持 MP4、AVI、MOV 等格式，最大 100MB</p>
+                </div>
+                <input type="file" id="video-input" accept="video/*" style="display:none" onchange="window._handleFile(this.files[0])" />
+                <div id="upload-preview" style="display:none;margin-top:16px">
+                    <div style="display:flex;align-items:center;gap:12px;padding:14px;background:#f9fafb;border-radius:10px">
+                        <i class="fas fa-film" style="font-size:24px;color:var(--primary)"></i>
+                        <div style="flex:1;min-width:0">
+                            <p id="file-name" style="font-size:13px;font-weight:600;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></p>
+                            <p id="file-size" style="font-size:12px;color:#6b7280;margin:2px 0 0"></p>
+                        </div>
+                        <button class="btn btn-ghost btn-sm" onclick="window._clearFile()"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="progress-bar" id="progress-bar" style="display:none"><div class="progress-fill" id="progress-fill"></div></div>
+                </div>
+                <button class="btn btn-primary btn-block" style="margin-top:20px" id="upload-btn" onclick="window._uploadVideo('${projectType}')">
+                    <i class="fas fa-robot"></i> 上传并获取AI分析
+                </button>
+            </div>
+        </div>
+        <div class="card" id="analysis-result" style="display:none">
+            <div class="card-header" style="background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border-radius:14px 14px 0 0">
+                <h3 style="font-size:15px;font-weight:700;margin:0"><i class="fas fa-robot"></i> AI 智能分析报告</h3>
+            </div>
+            <div class="card-body" id="analysis-body"></div>
+        </div>
+    </div>
+    <div class="card" style="margin-top:24px">
+        <div class="card-header">
+            <h3 style="font-size:15px;font-weight:700;margin:0">历史训练记录</h3>
+            <span class="badge badge-blue">${records.length} 条</span>
+        </div>
+        <div class="card-body" style="padding:0">
+            ${records.length === 0 ? `
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <p>暂无训练记录，上传视频开始训练吧</p>
+            </div>` : `
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>序号</th><th>上传时间</th><th>操作</th></tr></thead>
+                    <tbody>
+                        ${records.map((r, i) => `
+                        <tr>
+                            <td>${i + 1}</td>
+                            <td>${formatDate(r.created_at)}</td>
+                            <td><button class="btn btn-outline btn-sm" onclick='window._viewAnalysis(${JSON.stringify(r).replace(/'/g, "&#39;")})'>
+                                <i class="fas fa-eye"></i> 查看分析
+                            </button></td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>
+            </div>`}
+        </div>
+    </div>`;
+
+            let selectedFile = null;
+
+            window._handleFile = (file) => {
+                if (!file) return;
+                if (file.size > 100 * 1024 * 1024) { toast('文件大小不能超过100MB', 'error'); return; }
+                selectedFile = file;
+                $('upload-preview').style.display = 'block';
+                $('file-name').textContent = file.name;
+                $('file-size').textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+            };
+            window._handleDrop = (e) => {
+                const file = e.dataTransfer.files[0];
+                if (file) window._handleFile(file);
+            };
+            window._clearFile = () => {
+                selectedFile = null;
+                $('upload-preview').style.display = 'none';
+                $('video-input').value = '';
+            };
+            window._uploadVideo = async (type) => {
+                if (!selectedFile) { toast('请先选择视频文件', 'error'); return; }
+                const btn = $('upload-btn');
+                btn.innerHTML = '<span class="spinner"></span> MediaPipe 姿态检测中...';
+                btn.disabled = true;
+                $('progress-bar').style.display = 'block';
+                $('progress-fill').style.width = '5%';
+
+                // Step 1: MediaPipe Pose analysis on the video
+                let poseResult;
+                try {
+                    poseResult = await analyzeVideoWithPose(selectedFile, (p) => {
+                        $('progress-fill').style.width = p + '%';
+                    });
+                } catch (e) {
+                    toast('姿态分析失败: ' + e.message, 'error');
+                    btn.innerHTML = '<i class="fas fa-robot"></i> 上传并获取AI分析';
+                    btn.disabled = false;
+                    return;
+                }
+
+                if (!poseResult.success) {
+                    toast(poseResult.error, 'error');
+                    btn.innerHTML = '<i class="fas fa-robot"></i> 上传并获取AI分析';
+                    btn.disabled = false;
+                    return;
+                }
+
+                btn.innerHTML = '<span class="spinner"></span> 上传并生成分析报告...';
+                $('progress-fill').style.width = '75%';
+
+                // Step 2: Upload video + pose metrics to backend
+                const formData = new FormData();
+                formData.append('video', selectedFile);
+                formData.append('project_type', type);
+                formData.append('pose_metrics', JSON.stringify(poseResult.metrics));
+
+                const headers = {};
+                if (state.token) headers['Authorization'] = `Bearer ${state.token}`;
+
+                try {
+                    const response = await fetch(API + '/training/upload', {
+                        method: 'POST',
+                        headers,
+                        body: formData
+                    });
+                    const data = await response.json();
+                    $('progress-fill').style.width = '100%';
+
+                    if (data.success) {
+                        toast('AI分析完成（基于 MediaPipe Pose 姿态检测）', 'success');
+                        showAnalysisResult(data.data);
+                        setTimeout(() => renderTrainingPage(el, type, projectName), 2000);
+                    } else {
+                        toast(data.error || '上传失败', 'error');
+                    }
+                } catch (e) {
+                    toast('网络连接失败', 'error');
+                }
+                btn.innerHTML = '<i class="fas fa-robot"></i> 上传并获取AI分析';
+                btn.disabled = false;
+            };
+        }
+
+        function showAnalysisResult(data) {
+            const card = $('analysis-result');
+            if (!card) return;
+            card.style.display = 'block';
+            $('analysis-body').innerHTML = `
+        <div class="analysis-card fade-in" style="border-left-color:#dc2626">
+            <h4><i class="fas fa-search" style="color:#dc2626"></i> 动作不足之处</h4>
+            <p>${data.ai_issues}</p>
+        </div>
+        <div class="analysis-card fade-in" style="border-left-color:#059669;animation-delay:.1s">
+            <h4><i class="fas fa-lightbulb" style="color:#059669"></i> 辅助练习动作</h4>
+            <pre style="white-space:pre-wrap;font-family:inherit;margin:0">${data.ai_suggestions}</pre>
+        </div>
+        <div class="analysis-card fade-in" style="border-left-color:#d97706;animation-delay:.2s">
+            <h4><i class="fas fa-dumbbell" style="color:#d97706"></i> 推荐训练项目</h4>
+            <p>${data.ai_exercises}</p>
+        </div>
+        <div class="analysis-card fade-in" style="border-left-color:#7c3aed;animation-delay:.3s">
+            <h4><i class="fas fa-bullseye" style="color:#7c3aed"></i> 针对性指导建议</h4>
+            <p>${data.ai_guidance}</p>
+        </div>`;
+        }
+
+        window._showChangePwd = () => {
+            const overlay = document.createElement('div');
+            overlay.className = 'modal-overlay';
+            overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+            overlay.innerHTML = `
+    <div class="modal" style="max-width:420px">
+        <div class="modal-header">
+            <h3><i class="fas fa-key" style="color:var(--primary)"></i> 修改密码</h3>
+            <button class="btn btn-ghost btn-sm" onclick="this.closest('.modal-overlay').remove()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div style="margin-bottom:18px">
+                <label class="form-label">原密码</label>
+                <input class="form-input" id="old-pwd" type="password" placeholder="请输入原密码" />
+            </div>
+            <div style="margin-bottom:18px">
+                <label class="form-label">新密码</label>
+                <input class="form-input" id="new-pwd" type="password" placeholder="请输入新密码（至少6位）" />
+            </div>
+            <div style="margin-bottom:4px">
+                <label class="form-label">确认新密码</label>
+                <input class="form-input" id="confirm-pwd" type="password" placeholder="请再次输入新密码" />
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="this.closest('.modal-overlay').remove()">取消</button>
+            <button class="btn btn-primary" onclick="window._doChangePwd(this)">确认修改</button>
+        </div>
+    </div>`;
+            document.body.appendChild(overlay);
+        };
+
+        window._doChangePwd = async (btn) => {
+            const oldPwd = $('old-pwd').value;
+            const newPwd = $('new-pwd').value;
+            const confirmPwd = $('confirm-pwd').value;
+            if (!oldPwd) { toast('请输入原密码', 'error'); return; }
+            if (!newPwd || newPwd.length < 6) { toast('新密码至少6位', 'error'); return; }
+            if (newPwd !== confirmPwd) { toast('两次输入的密码不一致', 'error'); return; }
+
+            btn.innerHTML = '<span class="spinner"></span>';
+            btn.disabled = true;
+            const res = await request('/auth/password', {
+                method: 'PUT',
+                body: JSON.stringify({ oldPassword: oldPwd, newPassword: newPwd })
+            });
+            if (res) {
+                toast('密码修改成功', 'success');
+                btn.closest('.modal-overlay').remove();
+            } else {
+                btn.innerHTML = '确认修改';
+                btn.disabled = false;
+            }
+        };
+
+        // responsive: close sidebar on nav click for mobile
+        const origNavTo = window._navTo;
+        window._navTo = (page) => {
+            const sb = document.getElementById('sidebar');
+            if (sb && window.innerWidth <= 768) sb.classList.remove('open');
+            state.currentPage = page;
+            render();
+        };
+
+        // init
+        render();
+    </script>
+</body>
+
+</html>
