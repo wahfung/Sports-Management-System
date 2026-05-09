@@ -24,9 +24,9 @@ CREATE TABLE IF NOT EXISTS training_records (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO users (name, class_name, password, role) VALUES
-('admin', NULL, '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'admin')
-ON DUPLICATE KEY UPDATE name=name;
+INSERT INTO users (name, class_name, password, role)
+SELECT 'admin', NULL, '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'admin'
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM users WHERE name='admin' AND role='admin');
 
 INSERT INTO users (name, class_name, password, role)
 SELECT '张伟', '231', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'student'
