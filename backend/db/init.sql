@@ -25,29 +25,33 @@ CREATE TABLE IF NOT EXISTS training_records (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO users (name, class_name, password, role)
-SELECT 'admin', NULL, '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'admin'
+SELECT 'admin', NULL, '$2a$10$GsI2vk6BZt1hbr5.ZAv8tuNlldt6ipvUVVYdMCGRDuxvtNSWnPhvK', 'admin'
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM users WHERE name='admin' AND role='admin');
 
 INSERT INTO users (name, class_name, password, role)
-SELECT '张伟', '231', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'student'
+SELECT '张伟', '231', '$2a$10$GsI2vk6BZt1hbr5.ZAv8tuNlldt6ipvUVVYdMCGRDuxvtNSWnPhvK', 'student'
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM users WHERE name='张伟' AND class_name='231');
 
 INSERT INTO users (name, class_name, password, role)
-SELECT '李娜', '231', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'student'
+SELECT '李娜', '231', '$2a$10$GsI2vk6BZt1hbr5.ZAv8tuNlldt6ipvUVVYdMCGRDuxvtNSWnPhvK', 'student'
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM users WHERE name='李娜' AND class_name='231');
 
 INSERT INTO users (name, class_name, password, role)
-SELECT '王强', '232', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'student'
+SELECT '王强', '232', '$2a$10$GsI2vk6BZt1hbr5.ZAv8tuNlldt6ipvUVVYdMCGRDuxvtNSWnPhvK', 'student'
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM users WHERE name='王强' AND class_name='232');
 
 INSERT INTO users (name, class_name, password, role)
-SELECT '刘芳', '232', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'student'
+SELECT '刘芳', '232', '$2a$10$GsI2vk6BZt1hbr5.ZAv8tuNlldt6ipvUVVYdMCGRDuxvtNSWnPhvK', 'student'
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM users WHERE name='刘芳' AND class_name='232');
 
 INSERT INTO users (name, class_name, password, role)
-SELECT '陈明', '233', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'student'
+SELECT '陈明', '233', '$2a$10$GsI2vk6BZt1hbr5.ZAv8tuNlldt6ipvUVVYdMCGRDuxvtNSWnPhvK', 'student'
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM users WHERE name='陈明' AND class_name='233');
 
 INSERT INTO users (name, class_name, password, role)
-SELECT '赵丽', '233', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'student'
-FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM users WHERE name='赵丽' AND class_name='233')
+SELECT '赵丽', '233', '$2a$10$GsI2vk6BZt1hbr5.ZAv8tuNlldt6ipvUVVYdMCGRDuxvtNSWnPhvK', 'student'
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM users WHERE name='赵丽' AND class_name='233');
+
+UPDATE users
+SET password = '$2a$10$GsI2vk6BZt1hbr5.ZAv8tuNlldt6ipvUVVYdMCGRDuxvtNSWnPhvK'
+WHERE password = '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy';
